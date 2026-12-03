@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Waypoint Travel Map</title>
+  <meta name="theme-color" content="#0b1020">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Waypoint">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="map"></div>
+  <div id="radar"></div>
+
+  <button id="panelToggle" data-i18n-title="panel.title">☰</button>
+
+  <aside id="panel">
+    <header>
+      <div class="brand">WAYPOINT<span data-i18n="brand.sub">travel map</span></div>
+      <select id="langSel" data-i18n-title="lang.title"></select>
+      <button id="themeBtn" class="ghost" data-i18n-title="theme.title">☀</button>
+    </header>
+
+    <form id="searchForm" autocomplete="off">
+      <input id="searchInput" type="search" data-i18n-ph="search.ph">
+      <button type="submit" data-i18n="search.go">GO</button>
+    </form>
+    <ul id="searchResults"></ul>
+
+    <nav id="tabs">
+      <button data-tab="tabExplore" class="on" data-i18n="tab.explore">Explore</button>
+      <button data-tab="tabItin" data-i18n="tab.itin">Itinerary</button>
+    </nav>
+
+    <div id="tabExplore" class="tab">
+      <section>
+        <h2><span data-i18n="discover">Discover</span> <small data-i18n="discover.hint"></small></h2>
+        <div id="chips"></div>
+        <div class="row">
+          <button id="rescanBtn" class="primary" data-i18n="scan">Scan this area</button>
+          <button id="clearBtn" class="ghost" data-i18n="clear">Clear</button>
+        </div>
+      </section>
+
+      <section class="grow">
+        <h2><span data-i18n="mypins">My pins</span> <small id="pinCount"></small></h2>
+        <div class="row">
+          <button id="addPinBtn" class="primary" data-i18n="drop">Drop a pin</button>
+        </div>
+        <div class="row io">
+          <button id="importBtn" class="ghost" data-i18n="import" data-i18n-title="import.title"></button>
+          <button id="exportBtn" class="ghost" data-i18n="export" data-i18n-title="export.title"></button>
+          <button id="sortBtn" class="ghost" data-i18n="sort" data-i18n-title="sort.title"></button>
+          <input id="importFile" type="file" accept=".json,.geojson,.csv,.kml" hidden>
+        </div>
+        <div id="pinList"></div>
+      </section>
+    </div>
+
+    <div id="tabItin" class="tab" hidden>
+      <div class="bar">
+        <select id="tripSelect" data-i18n-title="trip.switch"></select>
+        <button id="tripNew" class="ghost" data-i18n-title="trip.new">＋</button>
+        <button id="tripRename" class="ghost" data-i18n-title="trip.rename">✎</button>
+        <button id="tripDelete" class="ghost" data-i18n-title="trip.delete">🗑</button>
+      </div>
+      <div class="bar">
+        <input id="tripName" data-i18n-ph="trip.name.ph" maxlength="60">
+        <input id="tripStart" type="date" data-i18n-title="trip.start.title">
+      </div>
+      <div id="dayList"></div>
+      <button id="addDay" class="primary" data-i18n="addDay">Add day</button>
+      <div class="bar share">
+        <button id="tripCopy" class="ghost" data-i18n="copyText" data-i18n-title="copyText.title"></button>
+        <button id="tripLink" class="ghost" data-i18n="copyLink" data-i18n-title="copyLink.title"></button>
+        <button id="tripSave" class="ghost" data-i18n="saveFile" data-i18n-title="saveFile.title"></button>
+        <button id="tripOpen" class="ghost" data-i18n="openFile" data-i18n-title="openFile.title"></button>
+        <input id="tripFile" type="file" accept=".json" hidden>
+      </div>
+    </div>
+  </aside>
+
+  <div id="placeCard" hidden></div>
+  <div id="navPanel" hidden></div>
+  <button id="locateBtn" data-i18n-title="locate.title">◎</button>
+  <div id="gpsHud" hidden></div>
+  <div id="hud"></div>
+  <div id="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+  <script src="itinerary.js"></script>
+  <script src="extras.js"></script>
+  <script src="nav.js"></script>
+  <script src="drive.js"></script>
+  <script src="more.js"></script>
+  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>
