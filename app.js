@@ -670,9 +670,40 @@ $('#themeBtn').addEventListener('click', () => {
   store.set('tm.theme', theme);
   document.body.classList.toggle('day', theme === 'day');
 });
-$('#panelToggle').addEventListener('click', () => {
-  document.body.classList.toggle('panel-hidden', $('#panel').classList.toggle('hidden'));
-});
+function setPanelHidden(hide) {
+  $('#panel').classList.toggle('hidden', hide);
+  document.body.classList.toggle('panel-hidden', hide);
+}
+$('#panelToggle').addEventListener('click', () => setPanelHidden(!$('#panel').classList.contains('hidden')));
+
+// phone: drag the panel's title bar down to tuck the panel away, up (or tap) to bring it back
+(() => {
+  const panel = $('#panel'), bar = panel.querySelector('header');
+  const PEEK = 62;
+  let drag = null;
+  bar.addEventListener('pointerdown', e => {
+    if (innerWidth > 700 || e.target.closest('select, button')) return;
+    const hidden = panel.classList.contains('hidden');
+    drag = { y: e.clientY, base: hidden ? panel.offsetHeight - PEEK : 0, max: panel.offsetHeight - PEEK, dy: 0, hidden };
+    try { bar.setPointerCapture(e.pointerId); } catch {}
+    panel.style.transition = 'none';
+  });
+  bar.addEventListener('pointermove', e => {
+    if (!drag) return;
+    drag.dy = e.clientY - drag.y;
+    panel.style.transform = `translateY(${Math.max(0, Math.min(drag.max, drag.base + drag.dy))}px)`;
+  });
+  const end = () => {
+    if (!drag) return;
+    const { dy, hidden } = drag;
+    drag = null;
+    panel.style.transition = panel.style.transform = '';
+    if (Math.abs(dy) < 6) setPanelHidden(!hidden);
+    else if (Math.abs(dy) > 50) setPanelHidden(dy > 0);
+  };
+  bar.addEventListener('pointerup', end);
+  bar.addEventListener('pointercancel', end);
+})();
 
 // older pins: "heritage" used to include temples, and unknown categories become "other"
 pins.forEach(p => {

@@ -174,8 +174,13 @@ body.placing .leaflet-interactive { cursor: crosshair; }
 .leaflet-control-attribution a { color: #ccc !important; }
 
 @media (max-width: 700px) {
-  #panel { width: auto; right: 12px; top: auto; height: 62vh; }
-  #panel.hidden { transform: translateY(calc(100% + 24px)); }
+  #panel { width: auto; right: 12px; top: auto; height: 62vh; padding-top: 22px; }
+  #panel::before {
+    content: ''; position: absolute; top: 8px; left: 50%; width: 44px; height: 4px; margin-left: -22px;
+    border-radius: 2px; background: var(--dim); opacity: 0.6; pointer-events: none;
+  }
+  #panel > header { touch-action: none; cursor: grab; user-select: none; }
+  #panel.hidden { transform: translateY(calc(100% - 62px)); }
   #panelToggle, body.panel-hidden #panelToggle { left: 12px; top: 12px; }
 }
 
@@ -344,3 +349,14 @@ button.link { border: 0; background: none; padding: 2px 0; color: var(--accent);
 #parkList .park:hover { background: rgba(127, 127, 127, 0.16); }
 #parkList .park small { display: block; }
 .parkpt { width: 22px; height: 22px; flex: none; border-radius: 6px; display: grid; place-items: center; background: #2563eb; color: #fff; font-weight: 800; font-size: 13px; border: 2px solid #fff; box-sizing: border-box; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); cursor: pointer; }
+
+/* phone: keep the map buttons above the bottom panel, open or tucked away */
+@media (max-width: 700px) {
+  body { --lift: calc(62vh + 12px); }
+  body.panel-hidden { --lift: 76px; }
+  #hud { display: none; }
+  #gpsHud { bottom: calc(56px + var(--lift)); }
+  #locateBtn { bottom: calc(100px + var(--lift)); }
+  .leaflet-bottom { bottom: var(--lift); }
+  #hud, #gpsHud, #locateBtn, .leaflet-bottom { transition: bottom 0.3s ease; }
+}
