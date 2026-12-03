@@ -676,33 +676,81 @@ function setPanelHidden(hide) {
 }
 $('#panelToggle').addEventListener('click', () => setPanelHidden(!$('#panel').classList.contains('hidden')));
 
-// phone: drag the panel's title bar down to tuck the panel away, up (or tap) to bring it back
+// phone: swipe the panel down to tuck it away, swipe up (or tap the title bar) to bring it back
 (() => {
   const panel = $('#panel'), bar = panel.querySelector('header');
   const PEEK = 62;
   let drag = null;
+  const phone = () => innerWidth <= 700;
+  const hidden = () => panel.classList.contains('hidden');
+  const move = px => { panel.style.transform = `translateY(${Math.max(0, Math.min(panel.offsetHeight - PEEK, px))}px)`; };
+  const finish = (dy, wasHidden, tap) => {
+    panel.style.transition = panel.style.transform = '';
+    if (Math.abs(dy) > 40) setPanelHidden(dy > 0);
+    else if (tap && Math.abs(dy) < 6) setPanelHidden(!wasHidden);
+  };
+  // a list inside the panel that is scrolled part-way keeps the swipe for its own scrolling
+  const scrolledInside = el => {
+    for (; el && el !== panel; el = el.parentElement) if (el.scrollTop > 0) return true;
+    return false;
+  };
+
+  panel.addEventListener('touchstart', e => {
+    if (!phone() || e.touches.length !== 1) return;
+    const onBar = !!e.target.closest('header');
+    drag = {
+      y: e.touches[0].clientY, x: e.touches[0].clientX, dy: 0, wasHidden: hidden(), active: false,
+      onBar, tap: (onBar || hidden()) && !e.target.closest('select, button'),
+      canHide: onBar || !(scrolledInside(e.target) || e.target.closest('input, select, textarea')),
+    };
+  }, { passive: true });
+
+  panel.addEventListener('touchmove', e => {
+    if (!drag) return;
+    const t = e.touches[0];
+    drag.dy = t.clientY - drag.y;
+    if (!drag.active) {
+      if (Math.abs(drag.dy) < 8) return;
+      const vertical = Math.abs(drag.dy) > Math.abs(t.clientX - drag.x);
+      const wanted = drag.wasHidden ? true : (drag.onBar || (drag.dy > 0 && drag.canHide));
+      if (!vertical || !wanted) { drag = null; return; }
+      drag.active = true;
+      panel.style.transition = 'none';
+    }
+    e.preventDefault();
+    move((drag.wasHidden ? panel.offsetHeight - PEEK : 0) + drag.dy);
+  }, { passive: false });
+
+  const touchEnd = () => {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    finish(d.dy, d.wasHidden, d.tap);
+  };
+  panel.addEventListener('touchend', touchEnd);
+  panel.addEventListener('touchcancel', touchEnd);
+
+  // mouse on a narrow window: drag the title bar
+  let mouse = null;
   bar.addEventListener('pointerdown', e => {
-    if (innerWidth > 700 || e.target.closest('select, button')) return;
-    const hidden = panel.classList.contains('hidden');
-    drag = { y: e.clientY, base: hidden ? panel.offsetHeight - PEEK : 0, max: panel.offsetHeight - PEEK, dy: 0, hidden };
+    if (e.pointerType === 'touch' || !phone() || e.target.closest('select, button')) return;
+    mouse = { y: e.clientY, dy: 0, wasHidden: hidden() };
     try { bar.setPointerCapture(e.pointerId); } catch {}
     panel.style.transition = 'none';
   });
   bar.addEventListener('pointermove', e => {
-    if (!drag) return;
-    drag.dy = e.clientY - drag.y;
-    panel.style.transform = `translateY(${Math.max(0, Math.min(drag.max, drag.base + drag.dy))}px)`;
+    if (!mouse) return;
+    mouse.dy = e.clientY - mouse.y;
+    move((mouse.wasHidden ? panel.offsetHeight - PEEK : 0) + mouse.dy);
   });
-  const end = () => {
-    if (!drag) return;
-    const { dy, hidden } = drag;
-    drag = null;
-    panel.style.transition = panel.style.transform = '';
-    if (Math.abs(dy) < 6) setPanelHidden(!hidden);
-    else if (Math.abs(dy) > 50) setPanelHidden(dy > 0);
+  const mouseEnd = () => {
+    if (!mouse) return;
+    const m = mouse;
+    mouse = null;
+    finish(m.dy, m.wasHidden, true);
   };
-  bar.addEventListener('pointerup', end);
-  bar.addEventListener('pointercancel', end);
+  bar.addEventListener('pointerup', mouseEnd);
+  bar.addEventListener('pointercancel', mouseEnd);
 })();
 
 // older pins: "heritage" used to include temples, and unknown categories become "other"

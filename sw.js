@@ -29,8 +29,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === location.origin) {
-    // network first, so an updated app is picked up as soon as there is a connection
-    e.respondWith(fetch(req)
+    // network first and past the browser's own cache, so an updated app shows up on the next open
+    e.respondWith(fetch(req.url, { cache: 'no-cache' })
       .then(res => {
         const copy = res.clone();
         if (res.ok) caches.open(CACHE).then(c => c.put(req, copy));

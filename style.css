@@ -179,7 +179,8 @@ body.placing .leaflet-interactive { cursor: crosshair; }
     content: ''; position: absolute; top: 8px; left: 50%; width: 44px; height: 4px; margin-left: -22px;
     border-radius: 2px; background: var(--dim); opacity: 0.6; pointer-events: none;
   }
-  #panel > header { touch-action: none; cursor: grab; user-select: none; }
+  #panel > header { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+  html, body { overscroll-behavior: none; }
   #panel.hidden { transform: translateY(calc(100% - 62px)); }
   #panelToggle, body.panel-hidden #panelToggle { left: 12px; top: 12px; }
 }
