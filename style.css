@@ -145,10 +145,10 @@ section.grow .row { margin: 0 0 10px; }
   background: var(--panel); border: 1px solid var(--line); font: 11px ui-monospace, Consolas, monospace; letter-spacing: 0.08em; color: var(--dim);
 }
 #toast {
-  position: absolute; z-index: 1100; left: 50%; top: 18px; transform: translate(-50%, -80px); padding: 9px 16px; border-radius: 10px;
-  background: var(--panel); border: 1px solid var(--accent); color: var(--text); font-weight: 600; transition: transform 0.3s ease; max-width: 80vw;
+  position: absolute; z-index: 1100; left: 50%; top: 18px; transform: translate(-50%, calc(-100% - 40px)); opacity: 0; padding: 9px 16px; border-radius: 10px;
+  background: var(--panel); border: 1px solid var(--accent); color: var(--text); font-weight: 600; transition: transform 0.3s ease, opacity 0.3s ease; max-width: 80vw; pointer-events: none;
 }
-#toast.show { transform: translate(-50%, 0); }
+#toast.show { transform: translate(-50%, 0); opacity: 1; }
 body.placing #map { cursor: crosshair; }
 body.placing .leaflet-interactive { cursor: crosshair; }
 
